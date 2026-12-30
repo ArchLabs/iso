@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="ArchLabs">
+    <separator label="ArchLabs"/>
+    <item label="Install ArchLabs">
+      <action name="Execute"><command>xterm -maximized -T "Install ArchLabs" -e installer</command></action>
+    </item>
+    <separator/>
+    <item label="Terminal">
+      <action name="Execute"><command>xterm</command></action>
+    </item>
+    <item label="Launcher">
+      <action name="Execute"><command>rofi_run -r</command></action>
+    </item>
+    <item label="Volume">
+      <action name="Execute"><command>pavucontrol</command></action>
+    </item>
+    <separator/>
+    <item label="Exit to console">
+      <action name="Exit"><prompt>no</prompt></action>
+    </item>
+    <item label="Restart">
+      <action name="Execute"><prompt>Restart the computer?</prompt><command>systemctl reboot</command></action>
+    </item>
+    <item label="Shut down">
+      <action name="Execute"><prompt>Shut down the computer?</prompt><command>systemctl poweroff</command></action>
+    </item>
+  </menu>
+</openbox_menu>

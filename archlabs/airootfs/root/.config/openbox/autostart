@@ -1,0 +1,8 @@
+# start the panel
+tint2 &
+
+# show how to get around
+(
+	sleep 2 && notify-send -t 20000 "ArchLabs Live" \
+		"Right click the desktop for the menu\n\nSuper-t -- Terminal\nAlt-p   -- Launcher\n\nMore in ~/.config/openbox/rc.xml"
+) &

@@ -9,7 +9,7 @@ The package `archiso` must be installed and it needs to be built on an `Arch x86
 
 First clone the repo to your system.
 
-    git clone https://bitbucket.org/natemaia/archlabs-iso ~/Downloads/archlabs-iso
+    git clone https://github.com/ArchLabs/iso ~/Downloads/archlabs-iso
 
 
 Next make a directory to build the ISO in. It can be anywhere you like, it's just a place to work.

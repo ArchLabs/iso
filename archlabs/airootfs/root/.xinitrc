@@ -14,8 +14,9 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export PATH="$HOME/.local/bin:$PATH"
 
 pulseaudio &
-nitrogen --restore &
+feh --no-fehbg --bg-fill /usr/share/backgrounds/archlabs/archlabs.png &
 xset dpms 600 900 1200
 xset r rate 350 60
 
-exec dk
+# to use the dk window manager instead run: startx ~/.xinitrc dk
+exec "${1:-openbox-session}"

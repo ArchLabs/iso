@@ -28,19 +28,23 @@ archlabs-lemonbar
 b43-firmware
 dialog
 dunst
+feh
 libnotify
 gsimplecal
 lm_sensors
 networkmanager
-nitrogen
+openbox
 pacman-contrib
 pamixer
+papirus-icon-theme
 pavucontrol
 pulseaudio
 rofi
 sxhkd
+tint2
 xorg-server
 xorg-xinit
+xorg-xrandr
 xterm
 EOF
 
@@ -67,7 +71,7 @@ while getopts ":huLtl:" OPT; do
 		u)
 			echo "Updating installer remotely"
 			sleep 0.5
-			if ! curl -#fSL https://bitbucket.org/natemaia/archlabs-installer/raw/master/installer -o airootfs/usr/local/bin/installer; then
+			if ! curl -#fSL https://github.com/ArchLabs/installer/raw/main/installer -o airootfs/usr/local/bin/installer; then
 				echo "${0##*/}: error: failed to update installer"
 				exit 1
 			fi
@@ -90,10 +94,8 @@ while getopts ":huLtl:" OPT; do
 			sleep 0.5
 			sed -i 's/^# \(\[archlabs-testing]\)$/\1/g' pacman.conf
 			sed -i 's/^# \(SigLevel =  Optional TrustAll\)$/\1/g' pacman.conf
-			sed -i 's~^# \(Server =  https://pub-7d84e047b852442a86fd6d7feb1ff2cd.r2.dev/\$repo/\$arch\)$~\1~g' pacman.conf
 			sed -i 's~^# \(Server =  https://github.com/ArchLabs/\$repo/raw/master/\$arch\)$~\1~g' pacman.conf
 			sed -i 's/^# \(\[archlabs-testing]\)$/\1/g' airootfs/etc/pacman.conf
-			sed -i 's~^# \(Server =  https://pub-7d84e047b852442a86fd6d7feb1ff2cd.r2.dev/\$repo/\$arch\)$~\1~g' airootfs/etc/pacman.conf
 			sed -i 's~^# \(Server =  https://github.com/ArchLabs/\$repo/raw/master/\$arch\)$~\1~g' airootfs/etc/pacman.conf
 			;;
 		:)
@@ -121,10 +123,8 @@ rm -rf work
 if [[ $testing == 'true' ]]; then
 	sed -i 's/^\(\[archlabs-testing]\)$/# \1/g' pacman.conf
 	sed -i 's/^\(SigLevel =  Optional TrustAll\)$/# \1/g' pacman.conf
-	sed -i 's~^\(Server =  https://pub-7d84e047b852442a86fd6d7feb1ff2cd.r2.dev/\$repo/\$arch\)$~# \1~g' pacman.conf
 	sed -i 's~^\(Server =  https://github.com/ArchLabs/\$repo/raw/master/\$arch\)$~# \1~g' pacman.conf
 	sed -i 's/^\(\[archlabs-testing]\)$/# \1/g' airootfs/etc/pacman.conf
-	sed -i 's~^\(Server =  https://pub-7d84e047b852442a86fd6d7feb1ff2cd.r2.dev/\$repo/\$arch\)$~# \1~g' airootfs/etc/pacman.conf
 	sed -i 's~^\(Server =  https://github.com/ArchLabs/\$repo/raw/master/\$arch\)$~# \1~g' airootfs/etc/pacman.conf
 fi
 

@@ -1,0 +1,61 @@
+# ArchLabs openbox theme, matches Adwaita-dark
+border.width: 1
+padding.width: 6
+padding.height: 4
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+window.label.text.justify: center
+
+window.active.border.color: #1b1b1b
+window.inactive.border.color: #1b1b1b
+window.active.title.separator.color: #1b1b1b
+window.inactive.title.separator.color: #1b1b1b
+window.active.title.bg: flat solid
+window.active.title.bg.color: #303030
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #242424
+window.active.label.bg: parentrelative
+window.inactive.label.bg: parentrelative
+window.active.label.text.color: #eeeeec
+window.inactive.label.text.color: #919190
+
+window.active.button.*.bg: parentrelative
+window.active.button.*.image.color: #eeeeec
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #454545
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #15539e
+window.active.button.disabled.image.color: #5a5a5a
+window.inactive.button.*.bg: parentrelative
+window.inactive.button.*.image.color: #919190
+window.inactive.button.disabled.image.color: #454545
+
+menu.border.width: 1
+menu.border.color: #1b1b1b
+menu.separator.color: #454545
+menu.separator.padding.width: 6
+menu.separator.padding.height: 3
+menu.title.bg: flat solid
+menu.title.bg.color: #242424
+menu.title.text.color: #62a0ea
+menu.title.text.justify: center
+menu.items.bg: flat solid
+menu.items.bg.color: #303030
+menu.items.text.color: #eeeeec
+menu.items.disabled.text.color: #919190
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #15539e
+menu.items.active.text.color: #ffffff
+menu.items.active.disabled.text.color: #919190
+
+osd.border.width: 1
+osd.border.color: #1b1b1b
+osd.bg: flat solid
+osd.bg.color: #303030
+osd.label.bg: parentrelative
+osd.label.text.color: #eeeeec
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: #15539e
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: #454545

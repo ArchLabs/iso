@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install ArchLabs
+Comment=Install ArchLabs Linux on this computer
+Exec=xterm -maximized -T "Install ArchLabs" -e installer
+Icon=system-software-install
+Categories=System;

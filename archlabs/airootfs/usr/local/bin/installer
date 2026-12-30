@@ -6,7 +6,7 @@
 # AIF, Calamares, and the Arch Wiki.. Credit where credit is due
 
 # shellcheck disable=2086,2046,2254,2164,2030,2031,2001
-VER=2.27
+VER=3.0
 
 # default values {
 
@@ -17,6 +17,7 @@ SYS=Unknown                        # boot type, to be determined: UEFI/BIOS
 FONT=ter-i16n                      # font used for the linux console
 HOOKS=shutdown                     # additional mkinitcpio HOOKS
 SEL=0                              # currently selected main menu item
+DEF_WM=openbox                     # session selected by default in the sessions menu
 BTRFS=0                            # is btrfs used, 1 = btrfs alone, 2 = btrfs + subvolume(s)
 EXMNTS=''                          # extra partitions that were mounted, used to verify mountpoint and show user
 USERCMD=''                         # optional command(s) entered by the user to run in the chroot
@@ -44,16 +45,15 @@ typeset -a SES_PKGS USER_PKGS
 # packages installed specific to archlabs, installed when any session is chosen {
 typeset -a BASE_PKGS=(
 "acpi"
+"adwaita-icon-theme"
 "alsa-firmware"
 "alsa-lib"
 "alsa-plugins"
 "archlabs-baph"
 "archlabs-fonts"
-"archlabs-icons"
 "archlabs-keyring"
 "archlabs-scripts"
 "archlabs-skel-base"
-"archlabs-themes"
 "archlabs-wallpapers"
 "htop"
 "ffmpeg"
@@ -68,6 +68,7 @@ typeset -a BASE_PKGS=(
 "libmad"
 "libmatroska"
 "pamixer"
+"papirus-icon-theme"
 "pavucontrol"
 "pulseaudio"
 "pulseaudio-alsa"
@@ -90,10 +91,10 @@ typeset -a WM_PKGS=(
 "polkit-gnome"
 "arandr"
 "dunst"
-# "exo"
+"exo"
 "feh"
-"nitrogen"
 "picom"
+"playerctl"
 "scrot"
 "volumeicon"
 "lxappearance"
@@ -105,16 +106,17 @@ typeset -a WM_PKGS=(
 
 # packages installed to parity the .iso {
 typeset -a ISO_PKGS=(
-"crda"
+"7zip"
+"bind"
 "ddrescue"
 "dhclient"
 "dhcpcd"
 "diffutils"
 "dmraid"
 "dnsmasq"
-"dnsutils"
 "dosfstools"
 "ethtool"
+"ex-vi-compat"
 "exfat-utils"
 "f2fs-tools"
 "fsarchiver"
@@ -136,7 +138,6 @@ typeset -a ISO_PKGS=(
 "openconnect"
 "openssh"
 "openvpn"
-"p7zip"
 "pacman-contrib"
 "partclone"
 "parted"
@@ -154,7 +155,6 @@ typeset -a ISO_PKGS=(
 "ttf-dejavu"
 "usb_modeswitch"
 "usbutils"
-"vi"
 "wireless-regdb"
 "wireless_tools"
 "wpa_supplicant"
@@ -167,7 +167,7 @@ declare -A WM_EXT=(
 [bspwm]='archlabs-skel-bspwm jgmenu tint2 sxhkd'
 [fluxbox]='archlabs-skel-fluxbox jgmenu lxmenu-data'
 [i3-wm]='archlabs-skel-i3 i3status perl-anyevent-i3'
-[openbox]='archlabs-skel-openbox archlabs-kickshaw archlabs-pipemenus obconf jgmenu tint2 conky lxmenu-data'
+[openbox]='archlabs-skel-openbox archlabs-kickshaw archlabs-pipemenus obconf-qt jgmenu tint2 conky lxmenu-data'
 [dwm]=''
 ) # }
 
@@ -192,18 +192,18 @@ declare -A LOGIN_PKGS=(
 # if a package requires additional packages that aren't already dependencies
 # they can be added here e.g. [package]="extra"
 declare -A PKG_EXT=(
-[bluez]='bluez-libs bluez-utils bluez-tools bluez-plugins bluez-hid2hci'
+[bluez]='bluez-libs bluez-utils bluez-tools bluez-hid2hci'
 [cairo-dock]='cairo-dock-plug-ins'
-[kdenlive]='qt5ct'
+[kdenlive]='qt6ct'
 [mpd]='mpc'
 [mupdf]='mupdf-tools'
 [noto-fonts]='noto-fonts-emoji'
 [pcmanfm]='tumbler'
-[qbittorrent]='qt5ct'
-[qutebrowser]='qt5ct'
+[qbittorrent]='qt6ct'
+[qutebrowser]='qt6ct'
 [thunar]='tumbler thunar-volman'
-[transmission-qt]='qt5ct'
-[vlc]='qt5ct'
+[transmission-qt]='qt6ct'
+[vlc]='qt6ct'
 [zathura]='zathura-pdf-poppler'
 ) # }
 
@@ -212,7 +212,7 @@ declare -A BCMDS=(
 [efistub]='efibootmgr -v -d /dev/sda -p 1 -c -l'
 [grub]='grub-install --recheck --force'
 [syslinux]='syslinux-install_update -i -a -m'
-[systemd-boot]='bootctl --path=/boot install'
+[systemd-boot]='bootctl --path=/boot --variables=no install'
 ) # }
 
 # files offered for editing after install is complete {
@@ -233,19 +233,18 @@ declare -A EDIT_FILES=(
 # mkfs command flags for filesystem formatting {
 declare -A FS_CMD_FLAGS=(
 [btrfs]='-fq' [ext2]='-q' [ext3]='-q' [ext4]='-q' [f2fs]='-f' [jfs]='-q'
-[nilfs2]='-q' [ntfs]='-q' [reiserfs]='-q' [vfat]='-F32' [xfs]='-fq'
+[nilfs2]='-q' [ntfs]='-q' [vfat]='-F32' [xfs]='-fq'
 ) # }
 
 # mount options for each filesystem {
 declare -A FS_OPTS=(
 [vfat]='' [ntfs]='' [ext2]='' [ext3]=''
 [jfs]='discard errors=continue errors=panic nointegrity'
-[reiserfs]='acl nolog notail replayonly user_xattr off'
 [ext4]='discard dealloc nofail noacl relatime noatime nobarrier nodelalloc'
-[xfs]='discard filestreams ikeep largeio noalign nobarrier norecovery noquota wsync'
+[xfs]='discard filestreams ikeep largeio noalign norecovery noquota wsync'
 [nilfs2]='discard nobarrier errors=continue errors=panic order=relaxed order=strict norecovery'
 [f2fs]='discard fastboot flush_merge data_flush inline_xattr inline_data noinline_data inline_dentry no_heap noacl nobarrier norecovery noextent_cache disable_roll_forward disable_ext_identify'
-[btrfs]='autodefrag compress=zlib compress=lzo compress=no compress-force=zlib compress-force=lzo discard noacl noatime nodatasum nospace_cache recovery skip_balance space_cache ssd ssd_spread'
+[btrfs]='autodefrag compress=zstd compress=zlib compress=lzo compress=no compress-force=zstd compress-force=zlib compress-force=lzo discard noacl noatime nodatasum nospace_cache skip_balance space_cache ssd ssd_spread'
 ) # }
 
 # dialog text variables {
@@ -765,15 +764,25 @@ select_mirrors()
 select_sessions()
 {
 	typeset -a pkgs
+	local ret=0 sel="${INSTALL_WMS-$DEF_WM}" # preselect the default until a choice has been made
 	LOGIN_CHOICES=''
 
 	dlg INSTALL_WMS check "Sessions" "$_sessions\n" \
-		dk "A dynamic tiling window manager in the vein of dwm, bspwm, and xmonad" "$(ofn dk "$INSTALL_WMS")" \
-		openbox "A lightweight, powerful, and highly configurable stacking wm" "$(ofn openbox "$INSTALL_WMS")" \
-		i3-wm "The improved dynamic tiling window manager" "$(ofn i3-wm "$INSTALL_WMS")" \
-		dwm "A dynamic WM for X that manages windows in tiled, floating, or monocle layouts" "$(ofn dwm "$INSTALL_WMS")" \
-		bspwm "A tiling wm that represents windows as the leaves of a binary tree" "$(ofn bspwm "$INSTALL_WMS")" \
-		fluxbox "A lightweight and highly-configurable window manager" "$(ofn fluxbox "$INSTALL_WMS")"
+		openbox "A lightweight, powerful, and highly configurable stacking wm" "$(ofn openbox "$sel")" \
+		dk "A dynamic tiling window manager in the vein of dwm, bspwm, and xmonad" "$(ofn dk "$sel")" \
+		i3-wm "The improved dynamic tiling window manager" "$(ofn i3-wm "$sel")" \
+		dwm "A dynamic WM for X that manages windows in tiled, floating, or monocle layouts" "$(ofn dwm "$sel")" \
+		bspwm "A tiling wm that represents windows as the leaves of a binary tree" "$(ofn bspwm "$sel")" \
+		fluxbox "A lightweight and highly-configurable window manager" "$(ofn fluxbox "$sel")"
+	ret=$?
+
+	(( ret == 1 )) && return 1       # cancelled, keep the current choice
+	(( ret == 2 )) && INSTALL_WMS='' # everything was deselected
+
+	# start fresh, otherwise packages and login settings from an earlier choice are kept
+	SES_PKGS=()
+	LOGIN_WM='' LOGIN_TYPE='' AUTOLOGIN=''
+	rm -f /tmp/wmlist
 
 	[[ $INSTALL_WMS ]] || return 0
 
@@ -799,11 +808,12 @@ select_sessions()
 		fi
 	done
 
-	select_login || return 1
+	# without a login type the session can't be started
+	select_login || { unset INSTALL_WMS; return 1; }
 
 	for pkg in "${pkgs[@]}"; do [[ ${SES_PKGS[*]} != *"$pkg"* ]] && SES_PKGS+=("$pkg"); done
 
-	{ [[ $INSTALL_WMS ]] && echo "$INSTALL_WMS" > /tmp/wmlist; } || rm -f /tmp/wmlist
+	echo "$INSTALL_WMS" > /tmp/wmlist
 
 	return 0
 }
@@ -813,7 +823,6 @@ select_packages()
 	dlg UPKGS check " Packages " "$_packages" \
 		abiword "A Fully-featured word processor" "$(ofn abiword "${USER_PKGS[*]}")" \
 		alacritty "A cross-platform, GPU-accelerated terminal emulator" "$(ofn alacritty "${USER_PKGS[*]}")" \
-		atom "An open-source text editor developed by GitHub" "$(ofn atom "${USER_PKGS[*]}")" \
 		audacious "A free and advanced audio player based on GTK+" "$(ofn audacious "${USER_PKGS[*]}")" \
 		audacity "A program that lets you manipulate digital audio waveforms" "$(ofn audacity "${USER_PKGS[*]}")" \
 		base-devel "A group of packages required for AUR" "$(ofn base-devel "${USER_PKGS[*]}")" \
@@ -822,7 +831,6 @@ select_packages()
 		cairo-dock "Light eye-candy fully themable animated dock" "$(ofn cairo-dock "${USER_PKGS[*]}")" \
 		calligra "A set of applications for productivity" "$(ofn calligra "${USER_PKGS[*]}")" \
 		chromium "An open-source web browser based on the Blink rendering engine" "$(ofn chromium "${USER_PKGS[*]}")" \
-		clementine "A modern music player and library organizer" "$(ofn clementine "${USER_PKGS[*]}")" \
 		cmus "A small, fast and powerful console music player" "$(ofn cmus "${USER_PKGS[*]}")" \
 		deluge "A bittorrent client written in python" "$(ofn deluge "${USER_PKGS[*]}")" \
 		elinks "An advanced and well-established feature-rich text mode web browser" "$(ofn elinks "${USER_PKGS[*]}")" \
@@ -832,7 +840,7 @@ select_packages()
 		evolution "Manage your email, contacts and schedule" "$(ofn evolution "${USER_PKGS[*]}")" \
 		file-roller "Create and modify archives" "$(ofn file-roller "${USER_PKGS[*]}")" \
 		firefox "A popular open-source web browser from Mozilla" "$(ofn firefox "${USER_PKGS[*]}")" \
-		gcolor2 "A simple GTK+2 color selector" "$(ofn gcolor2 "${USER_PKGS[*]}")" \
+		gcolor3 "A simple GTK+3 color selector" "$(ofn gcolor3 "${USER_PKGS[*]}")" \
 		geany "A fast and lightweight IDE" "$(ofn geany "${USER_PKGS[*]}")" \
 		geary "A lightweight email client for the GNOME desktop" "$(ofn geary "${USER_PKGS[*]}")" \
 		gimp "GNU Image Manipulation Program" "$(ofn gimp "${USER_PKGS[*]}")" \
@@ -844,7 +852,6 @@ select_packages()
 		gpick "Advanced color picker using GTK+ toolkit" "$(ofn gpick "${USER_PKGS[*]}")" \
 		gpicview "Lightweight image viewer" "$(ofn gpicview "${USER_PKGS[*]}")" \
 		guvcview "Capture video from camera devices" "$(ofn guvcview "${USER_PKGS[*]}")" \
-		hexchat "A popular and easy to use graphical IRC client" "$(ofn hexchat "${USER_PKGS[*]}")" \
 		inkscape "Professional vector graphics editor" "$(ofn inkscape "${USER_PKGS[*]}")" \
 		irssi "A modular text mode IRC client with Perl scripting" "$(ofn irssi "${USER_PKGS[*]}")" \
 		kdenlive "A popular non-linear video editor for Linux" "$(ofn kdenlive "${USER_PKGS[*]}")" \
@@ -866,44 +873,40 @@ select_packages()
 		noto-fonts-cjk "Google Noto CJK fonts (Chinese, Japanese, Korean)" "$(ofn noto-fonts-cjk "${USER_PKGS[*]}")" \
 		ntfs-3g "NTFS file system driver and utilities" "$(ofn ntfs-3g "${USER_PKGS[*]}")" \
 		obs-studio "Free opensource streaming/recording software" "$(ofn obs-studio "${USER_PKGS[*]}")" \
-		openshot "An open-source, non-linear video editor for Linux" "$(ofn openshot "${USER_PKGS[*]}")" \
-		opera "A Fast and secure, free of charge web browser from Opera Software" "$(ofn opera "${USER_PKGS[*]}")" \
+		otf-font-awesome "Iconic font designed for Bootstrap" "$(ofn otf-font-awesome "${USER_PKGS[*]}")" \
 		pcmanfm "A fast and lightweight file manager based in Lxde" "$(ofn pcmanfm "${USER_PKGS[*]}")" \
-		pidgin "Multi-protocol instant messaging client" "$(ofn pidgin "${USER_PKGS[*]}")" \
 		plank "An elegant, simple, and clean dock" "$(ofn plank "${USER_PKGS[*]}")" \
 		playerctl "Media player controller for spotify, vlc, audacious, bmp, xmms2, and others." "$(ofn playerctl "${USER_PKGS[*]}")" \
 		qbittorrent "An advanced bittorrent client" "$(ofn qbittorrent "${USER_PKGS[*]}")" \
-		qt5ct "GUI for managing Qt based application themes, icons, and fonts" "$(ofn qt5ct "${USER_PKGS[*]}")" \
-		qutebrowser "A keyboard-focused vim-like web browser based on Python and PyQt5" "$(ofn qutebrowser "${USER_PKGS[*]}")" \
+		qt6ct "GUI for managing Qt based application themes, icons, and fonts" "$(ofn qt6ct "${USER_PKGS[*]}")" \
+		qutebrowser "A keyboard-focused vim-like web browser based on Python and PyQt6" "$(ofn qutebrowser "${USER_PKGS[*]}")" \
 		ranger "A simple vim-like file manager" "$(ofn ranger "${USER_PKGS[*]}")" \
 		rhythmbox "A Music playback and management application" "$(ofn rhythmbox "${USER_PKGS[*]}")" \
 		rxvt-unicode "A unicode enabled rxvt-clone terminal emulator" "$(ofn rxvt-unicode "${USER_PKGS[*]}")" \
+		shotcut "An open-source, cross-platform video editor" "$(ofn shotcut "${USER_PKGS[*]}")" \
 		simple-scan "Simple scanning utility" "$(ofn simple-scan "${USER_PKGS[*]}")" \
-		simplescreenrecorder "A feature-rich screen recorder" "$(ofn simplescreenrecorder "${USER_PKGS[*]}")" \
 		steam "A popular game distribution platform by Valve" "$(ofn steam "${USER_PKGS[*]}")" \
-		surf "A simple web browser based on WebKit2/GTK+" "$(ofn surf "${USER_PKGS[*]}")" \
+		strawberry "A music player and library organizer, forked from Clementine" "$(ofn strawberry "${USER_PKGS[*]}")" \
 		terminator "Terminal emulator that supports tabs and grids" "$(ofn terminator "${USER_PKGS[*]}")" \
 		thunar "A modern file manager for the Xfce Desktop Environment" "$(ofn thunar "${USER_PKGS[*]}")" \
 		thunderbird "Standalone mail and news reader from mozilla" "$(ofn thunderbird "${USER_PKGS[*]}")" \
 		tilda "A GTK based drop down terminal for Linux and Unix" "$(ofn tilda "${USER_PKGS[*]}")" \
-		tilix "A tiling terminal emulator for Linux using GTK+ 3" "$(ofn tilix "${USER_PKGS[*]}")" \
 		transmission-cli "Free bittorrent client CLI" "$(ofn transmission-cli "${USER_PKGS[*]}")" \
 		unrar "The RAR compression program" "$(ofn unrar "${USER_PKGS[*]}")" \
 		transmission-gtk "GTK+ Front end for transmission" "$(ofn transmission-gtk "${USER_PKGS[*]}")" \
 		transmission-qt "Qt Front end for transmission" "$(ofn transmission-qt "${USER_PKGS[*]}")" \
 		ttf-anonymous-pro "A family fixed-width fonts designed with code in mind" "$(ofn ttf-anonymous-pro "${USER_PKGS[*]}")" \
 		ttf-fira-code "Monospaced font with programming ligatures" "$(ofn ttf-fira-code "${USER_PKGS[*]}")" \
-		ttf-font-awesome "Iconic font designed for Bootstrap" "$(ofn ttf-font-awesome "${USER_PKGS[*]}")" \
 		ttf-hack "A hand groomed typeface based on Bitstream Vera Mono" "$(ofn ttf-hack "${USER_PKGS[*]}")" \
 		vim "Vi Improved, a highly configurable, improved version of the vi text editor" "$(ofn vim "${USER_PKGS[*]}")" \
 		vlc "A free and open source cross-platform multimedia player" "$(ofn vlc "${USER_PKGS[*]}")" \
 		weechat "Fast, light and extensible IRC client" "$(ofn weechat "${USER_PKGS[*]}")" \
 		wget "Network utility to retrieve files from the Web" "$(ofn wget "${USER_PKGS[*]}")" \
-		xapps "Common library for X-Apps project" "$(ofn xapps "${USER_PKGS[*]}")" \
+		xapp "Common library for X-Apps project" "$(ofn xapp "${USER_PKGS[*]}")" \
 		xarchiver "A GTK+ frontend to various command line archivers" "$(ofn xarchiver "${USER_PKGS[*]}")" \
 		xed "A small and lightweight text editor. X-Apps Project." "$(ofn xed "${USER_PKGS[*]}")" \
 		xfce4-terminal "A terminal emulator based in the Xfce Desktop Environment" "$(ofn xfce4-terminal "${USER_PKGS[*]}")" \
-		xreader "Document viewer for files like PDF and Postscript. X-Apps Project." "$(ofn xed "${USER_PKGS[*]}")" \
+		xreader "Document viewer for files like PDF and Postscript. X-Apps Project." "$(ofn xreader "${USER_PKGS[*]}")" \
 		zathura "Minimalistic document viewer" "$(ofn zathura "${USER_PKGS[*]}")"
 
 	if [[ $UPKGS ]]; then    # add any needed PKG_EXT to the list
@@ -993,7 +996,9 @@ part_menu()
 		elif [[ $choice == 'auto' ]]; then
 			local root_size txt label boot_fs boot_type
 			root_size=$(lsblk -lno SIZE "$device" | awk 'NR == 1 {
-				if ($1 ~ "G") {
+				if ($1 ~ "T") {
+					print $1
+				} else if ($1 ~ "G") {
 					sub(/G/, "")
 					print ($1 * 1000 - 512) / 1000 "G"
 				} else {
@@ -1127,6 +1132,13 @@ part_swap()
 			G) size=$(( ${SWAP_S:0:-1} * 1024 )) ;;
 			M) size=${SWAP_S:0:-1} ;;
 		esac
+		if [[ $(findmnt -no FSTYPE -T "$MNT") == 'btrfs' ]]; then
+			# swapfiles on btrfs must not be copy on write, this can only be set while the file is empty
+			rm -f "$swp"
+			touch "$swp"
+			chattr +C "$swp" 2> "$ERR"
+			errshow 0 "chattr +C '$swp'"
+		fi
 		dd if=/dev/zero of="$swp" bs=1M count=$size 2> "$ERR"
 		errshow 0 "dd if=/dev/zero of='$swp' bs=1M count=$size"
 		chmod 600 "$swp" 2> "$ERR"
@@ -1195,7 +1207,7 @@ part_pretty()
 		model=$(sed 's/^\s*//; s/\s*$//' <<< "$model")
 		[[ $size_t == 'K' || ($size_t == 'M' && ${isize%.*} -lt 80) ]] || printf "%s\n" "$dev ${size}__$model"
 	done < <(lsblk -lno TYPE,PATH,SIZE,FSTYPE,LABEL $part |
-		awk "/$regexp/"' && !'"/${IGNORE_DEV:-NONEXX}/"' {
+		awk "/$regexp/"' && !/\/dev\/loop|iso9660/ && !'"/${IGNORE_DEV:-NONEXX}/"' {
 			if ($4 == "") {
 				$4 = "unformatted"
 			}
@@ -1252,9 +1264,10 @@ part_device()
 
 part_bootdev()
 {
-	BOOT_D="${BOOT%[1-9]}"
-	BOOT_NUM="${BOOT: -1}"
-	[[ $BOOT = /dev/nvme* ]] && BOOT_D="${BOOT%p[1-9]}"
+	# /dev/sda1 -> /dev/sda 1, /dev/nvme0n1p1 -> /dev/nvme0n1 1, /dev/mmcblk0p1 -> /dev/mmcblk0 1
+	BOOT_NUM="${BOOT##*[!0-9]}"
+	BOOT_D="${BOOT%"$BOOT_NUM"}"
+	[[ $BOOT =~ ^/dev/(nvme|mmcblk) ]] && BOOT_D="${BOOT_D%p}"
 	if [[ $SYS == 'UEFI' ]]; then
 		parted -s $BOOT_D set $BOOT_NUM esp on > /dev/null 2>&1
 	else
@@ -1610,8 +1623,7 @@ mount_filesystem()
 			f2fs "Flash-friendly file system, intended for NAND-based flash memory" \
 			jfs "Journaled file system created by IBM and open-sourced in 1999" \
 			xfs "Journaled file system created by Silicon Graphics Inc. (SGI)" \
-			nilfs2 "A log-structured file system implementation for the Linux kernel" \
-			reiserfs "Journaled file system created by a team at Namesys led by Hans Reiser" || return 1
+			nilfs2 "A log-structured file system implementation for the Linux kernel" || return 1
 
 		[[ $fs == 'skip' ]] && return 0
 		yesno "File System" "\nFormat $part as $fs?\n" || fs=''
@@ -1651,6 +1663,7 @@ install_main()
 	errshow 1 "genfstab -U '$MNT' > '$MNT/etc/fstab'"
 	[[ -f $MNT/swapfile ]] && sed -i "s~${MNT}~~" "$MNT/etc/fstab"
 	install_packages
+	install_theme
 	install_tearfree
 	install_mkinitcpio
 	install_bootldr
@@ -1677,6 +1690,7 @@ install_main()
 	fi
 
 	while :; do
+		choice='' # or cancelling would edit the last file again
 		dlg choice menu "Finalization" "$_edit" \
 			finished   "exit the installer and reboot" \
 			keyboard   "${EDIT_FILES[keyboard]}" \
@@ -1719,7 +1733,7 @@ install_base()
 		unset BG_PID
 	fi
 
-	install_check_base
+	install_check_bg
 
 	mkdir -pv "$MNT/etc/default"
 
@@ -1727,7 +1741,7 @@ install_base()
 		# we have some customizations in /etc on the iso we want to preserve
 		cp -vf /etc/os-release "$MNT/etc/"
 		cp -vf /etc/lsb-release "$MNT/etc/"
-		cp -vf /etc/modprobe.d "$MNT/etc/"
+		cp -rvf /etc/modprobe.d "$MNT/etc/"
 		cp -vf /etc/skel/.zshrc "$MNT/etc/skel/.zshrc"
 	else
 		zshrc
@@ -1741,7 +1755,7 @@ install_base()
 
 	# stop pacman complaining
 	mkdir -p "$MNT/var/lib/pacman/sync"
-	touch "$MNT"/var/lib/pacman/sync/{core.db,extra.db,community.db}
+	touch "$MNT"/var/lib/pacman/sync/{core.db,extra.db}
 
 	echo "LANG=$LOCALE" > "$MNT/etc/locale.conf"
 	cp -fv "$MNT/etc/locale.conf" "$MNT/etc/default/locale"
@@ -1821,12 +1835,16 @@ install_base()
 
 install_user()
 {
-	local i=0
-	local groups='video,log,rfkill,wheel'
+	local i=0 g='' groups='wheel'
+
+	# useradd fails when given a group that doesn't exist
+	for g in video log rfkill; do
+		grep -q "^$g:" "$MNT/etc/group" && groups+=",$g"
+	done
 
 	echo "Setting root user password and shell"
-	chrun "chpasswd <<< 'root:$ROOT_PASS'" 2> "$ERR" 2>&1
-	errshow 1 "chrun 'chpasswd <<< \"root:$ROOT_PASS\"'"
+	arch-chroot "$MNT" chpasswd <<< "root:$ROOT_PASS" 2> "$ERR"
+	errshow 1 "arch-chroot $MNT chpasswd <<< 'root:********'"
 	if [[ $NEWSHELL != 'zsh' ]]; then # root uses zsh by default
 		chrun "usermod -s /bin/$NEWSHELL root" 2> "$ERR" 2>&1
 		errshow 1 "chrun 'usermod -s /bin/$NEWSHELL root'"
@@ -1841,31 +1859,10 @@ install_user()
 
 	chrun "useradd -m -g users -G $groups -s /bin/$NEWSHELL $NEWUSER" 2> "$ERR" 2>&1
 	errshow 1 "chrun 'useradd -m -g users -G $groups -s /bin/$NEWSHELL $NEWUSER'"
-	chrun "chpasswd <<< '$NEWUSER:$USER_PASS'" 2> "$ERR" 2>&1
-	errshow 1 "chrun 'chpasswd <<< \"$NEWUSER:$USER_PASS\"'"
+	arch-chroot "$MNT" chpasswd <<< "$NEWUSER:$USER_PASS" 2> "$ERR"
+	errshow 1 "arch-chroot $MNT chpasswd <<< '$NEWUSER:********'"
 
-	if [[ $INSTALL_WMS == *dwm* ]]; then
-		local dir="/home/$NEWUSER/suckless"
-		mkdir -pv "$dir"
-		for i in dwm dmenu st; do
-			if chrun "git clone 'https://git.suckless.org/$i' '$dir/$i'"; then
-				chrun "cd '$dir/$i' && make PREFIX=/usr install"
-			else
-				printf "failed to clone %s repo\n" "$i"
-			fi
-		done
-
-		mkdir -p "$MNT/usr/share/xsessions"
-		cat > "$MNT/usr/share/xsessions/dwm.desktop" <<- EOF
-		[Desktop Entry]
-		Encoding=UTF-8
-		Name=Dwm
-		Comment=Dynamic Window Manager
-		Exec=dwm
-		TryExec=dwm
-		Type=Application
-		EOF
-	fi
+	[[ $INSTALL_WMS == *dwm* ]] && install_suckless
 
 	# upgrade existing home with new skeleton configs, making backups when needed
 	(( i )) && cp -rfaT -b --suffix='.bak' "$MNT/etc/skel/" "$MNT/home/$NEWUSER"
@@ -1896,13 +1893,14 @@ install_user()
 		cat > "$MNT/home/$NEWUSER/packages" <<- EOF
 		#!/bin/bash
 		sudo pacman -Syyu ${FAIL_PKG[*]} --needed --noconfirm || exit
-		rm -f /home/$NEWUSER/packages"
+		rm -f /home/$NEWUSER/packages
 		EOF
 	fi
 }
 
 install_login()
 {
+	local serv="$LOGIN_TYPE.service"
 	AUTOLOGIN_SERV="$MNT/etc/systemd/system/getty@tty1.service.d"
 
 	if [[ -z $LOGIN_TYPE ]]; then
@@ -1914,8 +1912,13 @@ install_login()
 
 	if [[ $LOGIN_TYPE != 'console' ]]; then
 		rm -rf "$AUTOLOGIN_SERV" "$MNT/home/$NEWUSER/.xinitrc"
-		chrun "systemctl enable $LOGIN_TYPE.service" 2> "$ERR"
-		errshow 1 "chrun 'systemctl enable $LOGIN_TYPE.service'"
+		if [[ $LOGIN_TYPE == 'ly' ]]; then
+			# ly only provides a template unit and conflicts with the getty on the same tty
+			serv='ly@tty1.service'
+			chrun "systemctl disable getty@tty1.service"
+		fi
+		chrun "systemctl enable $serv" 2> "$ERR"
+		errshow 1 "chrun 'systemctl enable $serv'"
 	fi
 
 	config_${LOGIN_TYPE}
@@ -1923,8 +1926,7 @@ install_login()
 
 install_bootldr()
 {
-	local uuid_type="UUID" url=''
-	local offset=0 pagesize=0
+	local uuid_type="UUID" offset=''
 
 	echo "Installing $BOOTLDR"
 
@@ -1948,16 +1950,12 @@ install_bootldr()
 		if [[ $SWAP == /dev/mapper* ]]; then
 			RESUME="resume=$SWAP "
 		elif [[ $SWAP == "/swapfile" ]]; then
-			if [[ $BTRFS_MNT ]]; then
-				url='https://raw.githubusercontent.com/osandov/osandov-linux/master/scripts/btrfs_map_physical.c'
-				pagesize="$(getconf PAGESIZE)"
-				curl -fsSL "$url" -o btrfs_map_physical.c
-				gcc -O2 -o btrfs_map_physical btrfs_map_physical.c
-				offset="$(./btrfs_map_physical "${MNT}$SWAP" | awk -v i=$pagesize '{if ($1 == "0") {print $NF / i}}')"
+			if [[ $(findmnt -no FSTYPE -T "${MNT}$SWAP") == 'btrfs' ]]; then
+				offset="$(chrun "btrfs inspect-internal map-swapfile -r $SWAP")"
 			else
 				offset="$(filefrag -v "${MNT}$SWAP" | awk '{if ($1 == "0:") {gsub(/\./, ""); print $4}}')"
 			fi
-			RESUME="resume=$ROOT_ID resume_offset=$offset "
+			[[ $offset ]] && RESUME="resume=$ROOT_ID resume_offset=$offset "
 		else
 			RESUME="resume=$uuid_type=$(blkid -s $uuid_type -o value "$SWAP") "
 		fi
@@ -2003,23 +2001,23 @@ install_packages()
 		[[ -d /etc/NetworkManager/system-connections ]] && inpkg+=("network-manager-applet")
 	fi
 
-	for i in ${LOGIN_PKGS[$LOGIN_TYPE]}; do
+	for i in ${LOGIN_TYPE:+${LOGIN_PKGS[$LOGIN_TYPE]}}; do
 		inpkg+=("$i")
 	done
 
 	blk="$(lsblk -f)"
-	lspci | grep -qi 'broadcom' && inpkg+=('b43-firmware' 'b43-fwcutter' 'broadcom-wl')
+	lspci | grep -i 'network controller' | grep -qi 'broadcom' &&
+		inpkg+=('b43-firmware' 'b43-fwcutter' 'broadcom-wl-dkms' "$KERNEL-headers")
 	[[ $blk =~ ntfs ]] && inpkg+=('ntfs-3g')
 	[[ $blk =~ jfs ]] && inpkg+=('jfsutils')
 	[[ $blk =~ xfs ]] && inpkg+=('xfsprogs')
-	[[ $blk =~ reiserfs ]] <<< "$blk" && inpkg+=('reiserfsprogs')
 	[[ $LVM ]] && inpkg+=('lvm2')
 	[[ $BTRFS_MNT || $blk =~ btrfs ]] && inpkg+=('btrfs-progs')
 	[[ $NEWSHELL == 'zsh' ]] && inpkg+=('zsh-completions')
 	[[ $NEWSHELL =~ (bash|zsh) ]] && inpkg+=('bash-completion')
 
 	# needed to build dwm
-	[[ $INSTALL_WMS =~ dwm ]] && inpkg+=('git' 'make' 'gcc' 'pkgconf')
+	[[ $INSTALL_WMS =~ dwm ]] && inpkg+=('git' 'make' 'gcc' 'pkgconf' 'libx11' 'libxft' 'libxinerama')
 
 	# remove the packages we don't want on the installed system
 	[[ ${rmpkg[*]} ]] && chrun "pacman -Rnsc ${rmpkg[*]} --noconfirm"
@@ -2034,17 +2032,12 @@ install_packages()
 	# install the packages chosen throughout the install plus any extras added
 	# check that packages we're trying to install are available, slow as shit
 	# but I'm done doing this manually every time the arch repos change
-	for pkg in "${inpkg[@]}"; do
-		if pacman -Ssq "^$pkg$" >/dev/null 2>&1; then
-			if [[ $pkg =~ archlabs- ]]; then
-				# if it's an AL package we separate it and do an install for just them
-				alpkg+=("$pkg")
-			else
-				goodinpkg+=("$pkg")
-			fi
+	for pkg in $(pkg_filter "${inpkg[@]}"); do
+		if [[ $pkg =~ archlabs- ]]; then
+			# if it's an AL package we separate it and do an install for just them
+			alpkg+=("$pkg")
 		else
-			echo "package missing or no longer available: $pkg -- ignoring"
-			sleep 0.5
+			goodinpkg+=("$pkg")
 		fi
 	done
 
@@ -2100,7 +2093,7 @@ install_packages()
 	fi
 
 	if [[ $VIRT == 'oracle' ]]; then
-		chrun "pacman -S ${KERNEL}-headers virtualbox-guest-utils virtualbox-guest-dkms --needed --noconfirm"
+		chrun "pacman -S virtualbox-guest-utils --needed --noconfirm && systemctl enable vboxservice.service"
 	fi
 
 	chrun "pacman -Syyu --noconfirm" 2> "$ERR" 2>&1
@@ -2114,14 +2107,19 @@ install_check_bg()
 	# check for errors in the background install
 	[[ -e $MNT/bin/bash ]] && return
 
-	local luks='' key="9E4F11C6A072942A7B3FD3B0B81EB14A09A25EB0"
+	install_base_pkgs
+}
+
+install_base_pkgs()
+{
+	local luks='' wms='' key="F70CB63B8309B7C71550C70AB75AADCB91F3F3B9"
 
 	[[ $LUKS ]] && luks='cryptsetup'
 
 	{
 		pacman -Syy
 		pacman -S archlinux-keyring --noconfirm
-		pacstrap /mnt base rsync
+		pacstrap "$MNT" base sudo rsync
 	} >> /tmp/bgout 2>&1
 
 	cp -Rf /etc/pacman.d "$MNT/etc/"
@@ -2129,15 +2127,13 @@ install_check_bg()
 	cp -f /etc/pacman.d/mirrorlist "$MNT/etc/pacman.d/"
 	al_repo "$MNT/etc/pacman.conf"
 	{
-		if pacman-key --list-keys | grep -q "expired.*Nathaniel Maia" || ! pacman-key --list-keys | grep -q "$key"; then
-			chrun "pacman-key --recv-keys '$key'"
-			chrun "pacman-key --finger '$key'"
-			chrun "pacman-key --lsign-key '$key'"
-		fi
+		# the key has to be trusted before archlabs-keyring, or anything else in our repo, can be installed
+		al_key > "$MNT/root/archlabs.asc"
+		chrun "pacman-key --add /root/archlabs.asc && pacman-key --lsign-key '$key'"
+		rm -f "$MNT/root/archlabs.asc"
 		chrun "pacman -Syyu --noconfirm"
 		chrun "pacman -S archlinux-keyring archlabs-keyring --noconfirm"
-		chrun "pacman -S ${ISO_PKGS[*]} $luks $NET_TYPE --noconfirm --needed"
-
+		chrun "pacman -S $(pkg_filter "${ISO_PKGS[@]}" $luks $NET_TYPE) --noconfirm --needed"
 	} >> /tmp/bgout 2>&1
 
 	if [[ $NET_TYPE == 'networkmanager' ]]; then
@@ -2147,7 +2143,9 @@ install_check_bg()
 	fi
 
 	if [[ -e /tmp/wmlist ]]; then
-		chrun "pacman -S ${BASE_PKGS[*]} $(cat /tmp/wmlist) --noconfirm --needed" >> /tmp/bgout 2>&1
+		wms="$(< /tmp/wmlist)"
+		# dwm is built from source, not installed as a package
+		{ chrun "pacman -S $(pkg_filter "${BASE_PKGS[@]}" ${wms/dwm/}) --noconfirm --needed"; } >> /tmp/bgout 2>&1
 	fi
 }
 
@@ -2197,10 +2195,130 @@ install_tearfree()
 	fi
 }
 
+install_theme()
+{
+	# archlabs-themes depends on gtk-engine-murrine which is no longer in the Arch repos, so point the
+	# default configs at themes and icons from there, and replace the tools which have also been removed
+	local f='' skel="$MNT/etc/skel" bgs='/usr/share/backgrounds'
+	local setbg="{ [ -x ~/.fehbg ] \&\& ~/.fehbg; } || feh --bg-fill $bgs/archlabs/archlabs.png \&"
+
+	for f in .gtkrc-2.0 .config/gtk-3.0/settings.ini .config/tint2/{tint2rc,ArchLabs.tint2rc} .local/bin/rofi_run \
+		.xprofile .config/openbox/{autostart,menu.xml,rc.xml} .fluxbox/menu
+	do
+		[[ -f $skel/$f ]] || continue
+		sed -i "
+			s/^\(gtk-theme-name=\"\?\)[^\"]*/\1Adwaita-dark/
+			s/^\(gtk-icon-theme-name=\"\?\)[^\"]*/\1Papirus-Dark/
+			s/^\(gtk-cursor-theme-name=\"\?\)[^\"]*/\1Adwaita/
+			s/^\(launcher_icon_theme = \).*/\1Papirus-Dark/
+			s/\(-drun-icon-theme \)\"[^\"]*\"/\1\"Papirus-Dark\"/
+			s|<name>ArchLabs-Dark</name>|<name>ArchLabs</name>|
+			s#^nitrogen --restore.*#$setbg#
+			s|applied with nitrogen|applied with feh|
+			s|label=\"Nitrogen\"|label=\"Wallpaper\"|
+			s|<command>nitrogen</command>|<command>feh -t -r $bgs</command>|
+			s|{nitrogen}|{feh -t -r $bgs}|
+			s|<command>obconf</command>|<command>obconf-qt</command>|
+		" "$skel/$f"
+	done
+
+	if [[ -f $skel/.config/gtk-3.0/settings.ini ]]; then
+		mkdir -p "$skel/.config/gtk-4.0"
+		cat > "$skel/.config/gtk-4.0/settings.ini" <<- EOF
+		[Settings]
+		gtk-icon-theme-name=Papirus-Dark
+		gtk-cursor-theme-name=Adwaita
+		gtk-application-prefer-dark-theme=1
+		gtk-interface-color-scheme=dark
+		EOF
+	fi
+
+	# default settings for programs that ask the desktop portal, e.g. browsers
+	if [[ -f $MNT/usr/share/glib-2.0/schemas/org.gnome.desktop.interface.gschema.xml ]]; then
+		cat > "$MNT/usr/share/glib-2.0/schemas/90_archlabs.gschema.override" <<- EOF
+		[org.gnome.desktop.interface]
+		color-scheme='prefer-dark'
+		gtk-theme='Adwaita-dark'
+		icon-theme='Papirus-Dark'
+		EOF
+		chrun "glib-compile-schemas /usr/share/glib-2.0/schemas"
+	fi
+
+	# the wallpaper on the iso can be newer than the one in archlabs-wallpapers
+	[[ -f $bgs/archlabs/archlabs.png && -d $MNT$bgs/archlabs ]] && cp -f "$bgs/archlabs/archlabs.png" "$MNT$bgs/archlabs/"
+
+	if [[ $INSTALL_WMS == *openbox* ]]; then
+		mkdir -p "$MNT/usr/share/themes/ArchLabs/openbox-3"
+		cat > "$MNT/usr/share/themes/ArchLabs/openbox-3/themerc" <<- EOF
+		# ArchLabs openbox theme, matches Adwaita-dark
+		border.width: 1
+		padding.width: 6
+		padding.height: 4
+		window.handle.width: 0
+		window.client.padding.width: 0
+		window.client.padding.height: 0
+		window.label.text.justify: center
+
+		window.active.border.color: #1b1b1b
+		window.inactive.border.color: #1b1b1b
+		window.active.title.separator.color: #1b1b1b
+		window.inactive.title.separator.color: #1b1b1b
+		window.active.title.bg: flat solid
+		window.active.title.bg.color: #303030
+		window.inactive.title.bg: flat solid
+		window.inactive.title.bg.color: #242424
+		window.active.label.bg: parentrelative
+		window.inactive.label.bg: parentrelative
+		window.active.label.text.color: #eeeeec
+		window.inactive.label.text.color: #919190
+
+		window.active.button.*.bg: parentrelative
+		window.active.button.*.image.color: #eeeeec
+		window.active.button.hover.bg: flat solid
+		window.active.button.hover.bg.color: #454545
+		window.active.button.pressed.bg: flat solid
+		window.active.button.pressed.bg.color: #15539e
+		window.active.button.disabled.image.color: #5a5a5a
+		window.inactive.button.*.bg: parentrelative
+		window.inactive.button.*.image.color: #919190
+		window.inactive.button.disabled.image.color: #454545
+
+		menu.border.width: 1
+		menu.border.color: #1b1b1b
+		menu.separator.color: #454545
+		menu.separator.padding.width: 6
+		menu.separator.padding.height: 3
+		menu.title.bg: flat solid
+		menu.title.bg.color: #242424
+		menu.title.text.color: #62a0ea
+		menu.title.text.justify: center
+		menu.items.bg: flat solid
+		menu.items.bg.color: #303030
+		menu.items.text.color: #eeeeec
+		menu.items.disabled.text.color: #919190
+		menu.items.active.bg: flat solid
+		menu.items.active.bg.color: #15539e
+		menu.items.active.text.color: #ffffff
+		menu.items.active.disabled.text.color: #919190
+
+		osd.border.width: 1
+		osd.border.color: #1b1b1b
+		osd.bg: flat solid
+		osd.bg.color: #303030
+		osd.label.bg: parentrelative
+		osd.label.text.color: #eeeeec
+		osd.hilight.bg: flat solid
+		osd.hilight.bg.color: #15539e
+		osd.unhilight.bg: flat solid
+		osd.unhilight.bg.color: #454545
+		EOF
+	fi
+	return 0
+}
+
 install_suckless()
 {
-	local dir="/home/$NEWUSER/suckless"
-	shift
+	local i='' dir="/home/$NEWUSER/suckless"
 
 	chrun "mkdir -pv '$dir'"
 
@@ -2226,12 +2344,15 @@ install_suckless()
 
 install_mkinitcpio()
 {
-	local add=''
+	# the default hooks now use systemd in the initramfs, which ignores the encrypt, resume, and usr hooks
+	# along with the cryptdevice= parameter we pass to the kernel, so we set the udev based hooks explicitly
+	local hooks='base udev autodetect microcode modconf kms keyboard keymap consolefont block'
 
-	[[ $LUKS ]] && add+=" encrypt"
-	[[ $LVM ]] && add+=" lvm2"
-	[[ $SWAP ]] && add+=" resume"
-	sed -i "s/block filesystems/block${add} filesystems ${HOOKS}/g" "$MNT/etc/mkinitcpio.conf"
+	[[ $LUKS ]] && hooks+=" encrypt"
+	[[ $LVM ]] && hooks+=" lvm2"
+	[[ $SWAP ]] && hooks+=" resume"
+	hooks+=" filesystems fsck $HOOKS"
+	sed -i "s/^HOOKS=.*/HOOKS=($hooks)/" "$MNT/etc/mkinitcpio.conf"
 	chrun "mkinitcpio -p $KERNEL" 2> "$ERR" 2>&1
 	errshow 1 "chrun 'mkinitcpio -p $KERNEL'"
 }
@@ -2258,44 +2379,11 @@ install_mirrorlist()
 
 install_background()
 {
-	local luks='' key="9E4F11C6A072942A7B3FD3B0B81EB14A09A25EB0"
-
-	[[ $LUKS ]] && luks='cryptsetup'
-
 	select_mirrors || AUTO_MIRROR=true
 	(
 		install_mirrorlist > /tmp/bgout 2>&1
 		al_repo "/etc/pacman.conf"
-		{
-			pacman -Syy
-			pacman -S archlinux-keyring --noconfirm
-			pacstrap /mnt base rsync
-		} >> /tmp/bgout 2>&1
-
-		cp -Rf /etc/pacman.d "$MNT/etc/"
-		cp -f /etc/pacman.conf "$MNT/etc/"
-		cp -f /etc/pacman.d/mirrorlist "$MNT/etc/pacman.d/"
-		al_repo "$MNT/etc/pacman.conf"
-		{
-			chrun "pacman -Syyu --noconfirm"
-			if pacman-key --list-keys | grep -q "expired.*Nathaniel Maia" || ! pacman-key --list-keys | grep -q "$key"; then
-				chrun "pacman-key --recv-keys '$key'"
-				chrun "pacman-key --finger '$key'"
-				chrun "pacman-key --lsign-key '$key'"
-			fi
-			chrun "pacman -S archlinux-keyring archlabs-keyring --noconfirm"
-			chrun "pacman -S ${ISO_PKGS[*]} $luks $NET_TYPE --noconfirm --needed"
-
-		} >> /tmp/bgout 2>&1
-
-		if [[ $NET_TYPE == 'networkmanager' ]]; then
-			chrun 'systemctl enable NetworkManager.service' >> /tmp/bgout 2>&1
-		else
-			chrun 'systemctl enable iwd.service' >> /tmp/bgout 2>&1
-		fi
-
-		[[ -e /tmp/wmlist ]] &&
-			chrun "pacman -S ${BASE_PKGS[*]} $(cat /tmp/wmlist) --noconfirm --needed" >> /tmp/bgout 2>&1
+		install_base_pkgs
 	) &
 
 	BG_PID=$!
@@ -2359,10 +2447,11 @@ config_lightdm()
 		mkdir -p "$MNT/etc/lightdm"
 		cat > "$MNT/etc/lightdm/lightdm-gtk-greeter.conf" <<- EOF
 		[greeter]
-		default-user-image=/usr/share/icons/ArchLabs-Dark/64x64/places/distributor-logo-archlabs.png
-		background=/usr/share/backgrounds/archlabs/archlabs.jpg
+		default-user-image=/usr/share/icons/Papirus/64x64/apps/distributor-logo-archlabs.svg
+		background=/usr/share/backgrounds/archlabs/archlabs.png
 		theme-name=Adwaita-dark
-		icon-theme-name=Adwaita
+		icon-theme-name=Papirus-Dark
+		cursor-theme-name=Adwaita
 		font-name=DejaVu Sans Mono 11
 		position=30%,end 50%,end
 		EOF
@@ -2431,7 +2520,7 @@ prerun_efistub()
 {
 	BCMDS[efistub]="mount -t efivarfs efivarfs /sys/firmware/efi/efivars > /dev/null 2>&1
 		efibootmgr -v -d $BOOT_D -p $BOOT_NUM -c -L '${DIST} Linux' -l /vmlinuz-${KERNEL} \
-			-u 'root=$ROOT_ID rw net.ifnames=0 $(
+			-u 'root=$ROOT_ID ${LUKS_DEV}${RESUME}rw net.ifnames=0 $(
 					[[ $BTRFS_MNT ]] && printf '%s ' "$BTRFS_MNT"
 					[[ $UCODE ]] && printf 'initrd=\%s.img ' "$UCODE"
 					)initrd=\initramfs-${KERNEL}.img'"
@@ -2493,6 +2582,10 @@ prerun_syslinux()
 	LINUX $d/vmlinuz-$KERNEL
 	APPEND root=$ROOT_ID ${LUKS_DEV}${RESUME}rw net.ifnames=0$([[ $BTRFS_MNT ]] && printf ' %s' "$BTRFS_MNT")
 	INITRD $([[ $UCODE ]] && printf "%s" "$d/$UCODE.img,")$d/initramfs-$KERNEL.img
+	EOF
+
+	# mkinitcpio no longer creates a fallback image by default
+	[[ -e $MNT/boot/initramfs-$KERNEL-fallback.img ]] && cat >> "$c/syslinux.cfg" <<- EOF
 
 	LABEL ${DIST}fallback
 	MENU LABEL $DIST Linux Fallback
@@ -2506,7 +2599,10 @@ prerun_syslinux()
 setup_systemd-boot()
 {
 	EDIT_FILES[bootloader]="/boot/loader/entries/${DIST,,}.conf"
-	BCMDS[systemd-boot]="mount -t efivarfs efivarfs /sys/firmware/efi/efivars > /dev/null 2>&1; systemd-machine-id-setup && bootctl --path=/boot install"
+	# in a chroot bootctl can't identify the partition and creates a broken boot entry, so we use efibootmgr for it
+	BCMDS[systemd-boot]="mount -t efivarfs efivarfs /sys/firmware/efi/efivars > /dev/null 2>&1
+		systemd-machine-id-setup && bootctl --path=/boot --variables=no install &&
+		efibootmgr -v -c -d $BOOT_D -p $BOOT_NUM -L '$DIST' -l /EFI/systemd/systemd-bootx64.efi"
 }
 
 prerun_systemd-boot()
@@ -2526,7 +2622,8 @@ prerun_systemd-boot()
 	options root=$ROOT_ID ${LUKS_DEV}${RESUME}rw net.ifnames=0$([[ $BTRFS_MNT ]] && printf ' %s' "$BTRFS_MNT")
 	EOF
 
-	cat > "$MNT/boot/loader/entries/${DIST,,}-fallback.conf" <<- EOF
+	# mkinitcpio no longer creates a fallback image by default
+	[[ -e $MNT/boot/initramfs-$KERNEL-fallback.img ]] && cat > "$MNT/boot/loader/entries/${DIST,,}-fallback.conf" <<- EOF
 	title   $DIST Linux Fallback
 	linux   /vmlinuz-${KERNEL}$([[ $UCODE ]] && printf "\ninitrd  %s" "/$UCODE.img")
 	initrd  /initramfs-$KERNEL-fallback.img
@@ -2638,7 +2735,7 @@ lvm_menu()
 			'create'     "Create a new volume group and volume(s)" \
 			'remove'     "Delete an existing volume group" \
 			'remove_all' "Delete ALL volume groups and volume(s)" \
-			"back"       "Return to the device management menu"
+			"back"       "Return to the device management menu" || break
 		case "$choice" in
 			'create') lvm_create && break ;;
 			'remove') lvm_del_one && yesno "Remove Volume Group" "$_lvmdelask" && vgremove -f "$DEL_VG" > /dev/null 2>&1 ;;
@@ -2707,7 +2804,8 @@ lvm_lv_size()
 			if (( ERR_SIZE != 1 )); then
 				case ${VOLUME_SIZE:$lv:1} in
 					[mMgG])
-						local s=${VOLUME_SIZE:0:$lv} m=$((s * 1000))
+						local s=${VOLUME_SIZE:0:$lv}
+						local m=$((s * 1000))
 						case ${VOLUME_SIZE:$lv:1} in
 							[Gg])
 								if (( m >= VGROUP_MB )); then
@@ -2775,11 +2873,11 @@ lvm_del_all()
 			for i in $v; do lvremove -f "/dev/mapper/$i" > /dev/null 2>&1; done
 			for i in $VGROUP; do vgremove -f "$i" > /dev/null 2>&1; done
 			for i in $pv; do pvremove -f "$i" > /dev/null 2>&1; done
+			for i in $(lvmdiskscan | grep 'LVM physical volume' | grep 'sd[a-z]' | sed 's/\/dev\///' | awk '{print $1}'); do
+				dd if=/dev/zero bs=512 count=512 of=/dev/${i} >/dev/null 2>&1
+			done
 			LVM=''
 		fi
-		for i in $(lvmdiskscan | grep 'LVM physical volume' | grep 'sd[a-z]' | sed 's/\/dev\///' | awk '{print $1}'); do
-			dd if=/dev/zero bs=512 count=512 of=/dev/${i} >/dev/null 2>&1
-		done
 	else
 		msg "Delete LVM" "\nNo available LVM to remove...\n" 2
 		LVM=''
@@ -2868,7 +2966,7 @@ luks_menu()
 			'basic'    'LUKS setup with default settings' \
 			'open'     'Open an existing LUKS partition' \
 			'advanced' 'Specify cypher type and other flags for cryptsetup' \
-			'back'     'Return to the device management menu'
+			'back'     'Return to the device management menu' || break
 		case "$choice" in
 			'basic') luks_basic || return 1 ;;
 			'open') luks_open || return 1 ;;
@@ -3054,8 +3152,9 @@ dlg()
 			fi
 			;;
 	esac
-	# if answer file isn't empty read from it into $var
-	[[ -s "$ANS" ]] && printf -v "$var" "%s" "$(< "$ANS")"
+	# if answer file isn't empty read from it into $var, otherwise nothing was entered or selected
+	[[ -s "$ANS" ]] || return 2
+	printf -v "$var" "%s" "$(< "$ANS")"
 }
 
 msg()
@@ -3076,7 +3175,7 @@ msg()
 usage()
 {
 	cat <<- EOF
-	usage: $1 [-cfhDn] [-r ROOT] [-b BOOT] [-d DISTRO] [-m MOUNTPOINT]
+	usage: $1 [-cfhDnt] [-r ROOT] [-b BOOT] [-d DISTRO] [-m MOUNTPOINT]
 
 	options:
 	    -h		print this message and exit
@@ -3085,6 +3184,7 @@ usage()
 	    -c		disable network connection tests
 	    -m		set the mountpoint used for the new installation
 	    -d		set the distribution name for the installed system
+	    -t		create a tear free config for Intel and AMD graphics
 	    -n		no partitioning, mounting, or formatting (self mount)
 	    -r		root partition to use for install, required when using -n
 	    -b		boot partition to use for install, required on UEFI systems when using -n
@@ -3109,6 +3209,19 @@ yesno()
 		dialog --backtitle "$DIST - $SYS - v$VER" --title " $title " \
 			--yes-label "$yes" --no-label "$no" --yesno "$body\n" 0 0
 	fi
+}
+
+pkg_filter()
+{
+	# print only the packages which are available, pacman fails the whole transaction when any are missing
+	local pkg
+	for pkg; do
+		if pacman -Ssq "^$pkg$" > /dev/null 2>&1; then
+			printf "%s " "$pkg"
+		else
+			echo "package missing or no longer available: $pkg -- ignoring" >&2
+		fi
+	done
 }
 
 chrun()
@@ -3335,6 +3448,23 @@ errmsg()
 	printf "%s" "$err"
 }
 
+al_key()
+{
+	# public key used to sign the packages in the archlabs repo, F70CB63B8309B7C71550C70AB75AADCB91F3F3B9
+	cat <<- EOF
+	-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+	mDMEazRrTxYJKwYBBAHaRw8BAQdAb1j7oRbK2FQ1fkC6FVSMirtTmWiB6WG/0Mxa
+	SMqWonC0K0FyY2hMYWJzIFBhY2thZ2VzIDxkb2JiaWUwM0Bwcm90b25tYWlsLmNv
+	bT6IrwQTFgoAVxYhBPcMtjuDCbfHFVDHCrdarcuR8/O5BQJrNH33GxSAAAAAAAQA
+	Dm1hbnUyLDIuNSsxLjEyLDIsMgIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIeBwIX
+	gAAKCRC3Wq3LkfPzuY1VAQCYpETFqpj4A1j5LRhCojf+CLMsl7AB56y8UsZXJ/YX
+	xQD9GKqeqFhQZLaufFKvLw+0mlLo6glbliRdxVBbhUqplQo=
+	=nD8r
+	-----END PGP PUBLIC KEY BLOCK-----
+	EOF
+}
+
 al_repo()
 {
 	local conf="$1"
@@ -3344,19 +3474,18 @@ al_repo()
 		sed -i '/^Color/a ILoveCandy' "$conf"
 	fi
 
-	if ! grep -q '\[archlabs]' "$conf" 2> /dev/null; then
+	if grep -q '^\[archlabs]' "$conf" 2> /dev/null; then
+		# older ISOs use a server which only has packages signed with the previous key
+		sed -i -e '/^\[archlabs]/,/^\[/ { /^[[:space:]]*Server[[:space:]]*=/d }' \
+			-e '/^\[archlabs]/a Server = https://github.com/ArchLabs/$repo/raw/master/$arch' "$conf"
+	else
 		cat >> "$conf" <<- EOF
 
 		# [archlabs-testing]
-		# Server =  https://pub-7d84e047b852442a86fd6d7feb1ff2cd.r2.dev/\$repo/\$arch
 		# Server =  https://github.com/ArchLabs/\$repo/raw/master/\$arch
-		# Server =  https://bitbucket.org/archlabslinux/\$repo/raw/master/\$arch
 
 		[archlabs]
-		Server = https://pub-7d84e047b852442a86fd6d7feb1ff2cd.r2.dev/\$repo/\$arch
-		Server = https://bitbucket.org/archlabslinux/\$repo/raw/master/\$arch
 		Server = https://github.com/ArchLabs/\$repo/raw/master/\$arch
-		Server = https://sourceforge.net/projects/archlabs-repo/files/\$repo/\$arch
 
 		EOF
 	fi
@@ -3604,8 +3733,9 @@ is_bg_install()
 
 system_devices()
 {
+	# skip the install media, systemd also exposes the partitions inside it as a loop device, and floppy drives
 	IGNORE_DEV="$(lsblk -lno NAME,MOUNTPOINT | awk '/\/run\/archiso\/bootmnt/ {sub(/[1-9]/, ""); print $1}')"
-	DEVS="$(lsblk -lno TYPE,PATH,SIZE,MODEL | awk '/disk/ && !'"/${IGNORE_DEV:-NONEXX}/"' {print $2, $3 "__" $4}')"
+	DEVS="$(lsblk -lno TYPE,PATH,SIZE,MODEL | awk '/disk/ && !/\/dev\/fd[0-9]/ && !'"/${IGNORE_DEV:-NONEXX}/"' {print $2, $3 "__" $4}')"
 	DEV_COUNT=$(wc -l <<< "$DEVS")
 
 	if [[ -z $DEVS ]]; then
@@ -3758,7 +3888,7 @@ if [[ ! -f /tmp/new ]]; then
 	msg "Update" "\nChecking for installer updates.\n" 0
 	( reflector --list-countries 2>/dev/null | sed '1,2d' | awk 'NF{NF--}; {print}' > /tmp/mcountry ) &
 	echo $! > /tmp/mirrorpid
-	if curl -fsSL 'https://bitbucket.org/archlabslinux/installer/raw/master/installer' -o /tmp/new; then
+	if curl -fsSL 'https://github.com/ArchLabs/installer/raw/main/installer' -o /tmp/new; then
 		if (( $(vercmp "$(awk -F= '/^VER=/ {print $2}' /tmp/new)" "$VER") > 0 )); then
 			cp /tmp/new /usr/local/bin/installer
 			chmod +x /usr/local/bin/installer
